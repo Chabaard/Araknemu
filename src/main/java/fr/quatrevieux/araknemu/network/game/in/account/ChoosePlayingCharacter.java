@@ -46,9 +46,16 @@ public final class ChoosePlayingCharacter implements Packet {
     public static final class Parser implements SinglePacketParser<ChoosePlayingCharacter> {
         @Override
         public ChoosePlayingCharacter parse(String input) throws ParsePacketException {
-            return new ChoosePlayingCharacter(
-                Integer.parseInt(input)
-            );
+            int id;
+            try {
+                id = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                // Contournement : certains binaires client 1.29.1 envoient "NaN"
+                // comme id de perso (bug de selection cote client). On encode ce
+                // cas par un sentinel negatif -> auto-selection du 1er perso serveur.
+                id = -1;
+            }
+            return new ChoosePlayingCharacter(id);
         }
 
         @Override

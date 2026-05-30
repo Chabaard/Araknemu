@@ -48,6 +48,7 @@ public final class LoggedLoader implements Loader {
             ),
             new SelectCharacter(
                 container.get(PlayerService.class),
+                container.get(CharactersService.class),
                 container.get(GameConfiguration.class)
             ),
             new DeleteCharacter(

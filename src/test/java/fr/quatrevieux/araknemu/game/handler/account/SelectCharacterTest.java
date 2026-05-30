@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepos
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.account.CharactersService;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharacteristics;
@@ -60,6 +61,7 @@ class SelectCharacterTest extends GameBaseCase {
 
         handler = new SelectCharacter(
             container.get(PlayerService.class),
+            container.get(CharactersService.class),
             container.get(GameConfiguration.class)
         );
 

@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.common.session.SessionLog;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.network.exception.CloseWithPacket;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.account.AccountCharacter;
+import fr.quatrevieux.araknemu.game.account.CharactersService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.handler.AbstractLoggedPacketHandler;
 import fr.quatrevieux.araknemu.game.hero.HeroGroup;
@@ -37,16 +39,19 @@ import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Handle character select for entering game
  */
 public final class SelectCharacter extends AbstractLoggedPacketHandler<ChoosePlayingCharacter> {
     private final PlayerService service;
+    private final CharactersService charactersService;
     private final GameConfiguration configuration;
 
-    public SelectCharacter(PlayerService service, GameConfiguration configuration) {
+    public SelectCharacter(PlayerService service, CharactersService charactersService, GameConfiguration configuration) {
         this.service = service;
+        this.charactersService = charactersService;
         this.configuration = configuration;
     }
 
@@ -60,7 +65,19 @@ public final class SelectCharacter extends AbstractLoggedPacketHandler<ChoosePla
             }
 
             try {
-                player = service.load(session, account, packet.id());
+                int id = packet.id();
+
+                // Contournement bug client (id "NaN" -> sentinel negatif) :
+                // on selectionne automatiquement le 1er personnage du compte.
+                if (id < 0) {
+                    final List<AccountCharacter> characters = charactersService.list(account);
+                    if (characters.isEmpty()) {
+                        throw new CloseWithPacket(new CharacterSelectionError());
+                    }
+                    id = characters.get(0).id();
+                }
+
+                player = service.load(session, account, id);
                 player.register(session);
 
                 // Mode héros : le perso sélectionné devient le leader du groupe
