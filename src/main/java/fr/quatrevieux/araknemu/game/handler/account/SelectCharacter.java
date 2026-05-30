@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.core.network.exception.CloseWithPacket;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.handler.AbstractLoggedPacketHandler;
+import fr.quatrevieux.araknemu.game.hero.HeroGroup;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.player.event.GameJoined;
@@ -61,6 +62,10 @@ public final class SelectCharacter extends AbstractLoggedPacketHandler<ChoosePla
             try {
                 player = service.load(session, account, packet.id());
                 player.register(session);
+
+                // Mode héros : le perso sélectionné devient le leader du groupe
+                // de héros de la session. Groupe de 1 = comportement actuel.
+                session.get(HeroGroup.Key.INSTANCE).add(player);
             } catch (EntityNotFoundException e) {
                 throw new CloseWithPacket(new CharacterSelectionError());
             }
