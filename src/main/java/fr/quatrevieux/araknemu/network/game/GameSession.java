@@ -84,15 +84,15 @@ public final class GameSession extends AbstractDelegatedSession implements Accou
     }
 
     /**
-     * Set the logged player
+     * Set the active logged player.
      *
-     * @throws IllegalStateException When a player is already set
+     * <p>Mode héros : le personnage actif peut <b>changer</b> en cours de session
+     * (on pilote tour à tour les héros du groupe — cf. {@code game.hero.HeroGroup}).
+     * Le contrôle d'origine "un seul set possible" est levé pour autoriser ce
+     * changement. Les appelants historiques restent {@link GamePlayer#register}
+     * et {@code unregister} (login/logout) ; aucun ne fait de double-set.
      */
     public void setPlayer(@Nullable GamePlayer player) {
-        if (this.player != null && player != null) {
-            throw new IllegalStateException("A player is already loaded");
-        }
-
         this.player = player;
     }
 
